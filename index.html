@@ -19,13 +19,54 @@
 <div class="page">
   <div class="corner" aria-hidden="true"></div>
 
-  <nav class="nav" aria-label="Principal">
-    <a class="brand" href="index.html" aria-current="page">LB</a>
-    <a href="painel.html">Painel de KPIs</a>
-    <a href="relatorio.html">Relatório</a>
-    <a href="monitor.html">Monitor de mídia</a>
-    <a href="ifood.html">iFood AI Builder</a>
-    <a href="curriculo.html">Currículo</a>
+  <!-- Menu Interativo no estilo Van Holtz -->
+  <nav class="vh-nav" aria-label="Navegação interativa">
+    <div class="vh-nav__top">
+      <a class="brand" href="index.html" aria-current="page">LB</a>
+      <button type="button" class="vh-nav__toggle" id="vh-toggle" aria-expanded="false" aria-controls="vh-panel">
+        <span>Menu</span>
+        <span class="vh-nav__icon" aria-hidden="true">+</span>
+      </button>
+    </div>
+
+    <div class="vh-nav__panel" id="vh-panel" hidden>
+      <ul class="vh-nav__list">
+        <li class="vh-nav__item" data-desc="Indicadores de performance de mídia paga e recálculo em tempo real.">
+          <a href="painel.html">
+            <span class="num">01</span>
+            <span class="text">Painel de KPIs</span>
+          </a>
+        </li>
+        <li class="vh-nav__item" data-desc="Geração automatizada de relatório semanal de mídia por regras.">
+          <a href="relatorio.html">
+            <span class="num">02</span>
+            <span class="text">Relatório</span>
+          </a>
+        </li>
+        <li class="vh-nav__item" data-desc="Fluxo e modelo de monitoramento semanal de notícias sobre marcas.">
+          <a href="monitor.html">
+            <span class="num">03</span>
+            <span class="text">Monitor de mídia</span>
+          </a>
+        </li>
+        <li class="vh-nav__item" data-desc="Triagem autônoma de incidentes de entrega com RAG, score de confiança e Human-in-the-Loop.">
+          <a href="ifood.html">
+            <span class="num">04</span>
+            <span class="text">iFood AI Builder</span>
+          </a>
+        </li>
+        <li class="vh-nav__item" data-desc="Trajetória acadêmica na USP e FIT, experiência em dados na Timelens e projetos.">
+          <a href="curriculo.html">
+            <span class="num">05</span>
+            <span class="text">Currículo</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="vh-nav__preview" id="vh-preview" aria-live="polite">
+        Passe o mouse sobre os itens para ver uma breve prévia de cada projeto.
+      </div>
+    </div>
   </nav>
 
   <header class="hero">
@@ -67,7 +108,13 @@
         <span class="go">Abrir projeto →</span>
       </a>
       <a class="card" href="ifood.html">
-        <span class="tag">AI Builder · simulação interativa</span>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+          <svg viewBox="0 0 132 36" width="72" height="20" role="img" aria-label="iFood">
+            <rect x="0" y="2" width="132" height="32" rx="8" fill="#EA1D2C"></rect>
+            <text x="66" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Syne, 'IBM Plex Sans', sans-serif" font-size="18" font-weight="800" letter-spacing="-0.4">iFood</text>
+          </svg>
+          <span class="tag" style="margin:0;">AI Builder · simulação interativa</span>
+        </div>
         <h3>iFood Dispatch Guard</h3>
         <p>Simulação de triagem de incidentes de entrega com consulta a regras de política, score de confiança e escalonamento humano (HITL).</p>
         <span class="go">Abrir case →</span>
