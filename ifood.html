@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iFood Dispatch Guard · Laiza Borges dos Santos</title>
+<meta name="description" content="Case de AI Builder: simulação interativa de triagem e resolução de incidentes de entrega no iFood com regras de política, score de confiança e Human-in-the-Loop.">
+<meta name="theme-color" content="#B3202A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23B3202A'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='white'%3ELB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .panel {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .field label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background: #fff;
+    color: inherit;
+  }
+  .range-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mono-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+  }
+  .kpis-mini {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .kpi-box {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 0.75rem;
+    background: #fff;
+  }
+  .kpi-box small {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .kpi-box strong {
+    font-size: 1.15rem;
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .out-block {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  .out-block h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    margin: 0 0 0.35rem;
+    opacity: 0.8;
+  }
+  .reply-box {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    padding: 0.85rem;
+    line-height: 1.5;
+  }
+  .status-pill {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background: #fff;
+  }
+  .hitl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .log-list {
+    margin-top: 1rem;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+  }
+  .log-list li {
+    margin-bottom: 0.45rem;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="corner" aria-hidden="true"></div>
+
+  <nav class="nav" aria-label="Principal">
+    <a class="brand" href="index.html">LB</a>
+    <a href="painel.html">Painel de KPIs</a>
+    <a href="relatorio.html">Relatório</a>
+    <a href="monitor.html">Monitor de mídia</a>
+    <a href="ifood.html" aria-current="page">iFood AI Builder</a>
+    <a href="curriculo.html">Currículo</a>
+  </nav>
+
+  <header class="hero">
+    <p class="label">Case · AI Builder · Simulação interativa</p>
+    <h1>iFood <span>Dispatch Guard</span></h1>
+    <p class="lead">Protótipo de triagem e resolução de incidentes de entrega com dados fictícios. Simula consulta a diretrizes de atendimento, cálculo de confiança, resposta estruturada e escalonamento humano (Human-in-the-Loop) direto no navegador.</p>
+    <div class="actions">
+      <a class="btn primary" href="#simulador">Testar simulador</a>
+      <a class="btn" href="index.html">Voltar ao início</a>
+      <a class="btn" href="https://github.com/LaizaBorgesdosSantos" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Objetivo</dt><dd>Reduzir tempo de triagem em atrasos e incidentes mantendo controle humano em casos sensíveis</dd></div>
+      <div><dt>Regra de segurança</dt><dd>Confiança abaixo de 85% ou menção a risco/jurídico aciona escalonamento manual</dd></div>
+      <div><dt>Execução</dt><dd>Simulação local no navegador sem dependência de API externa</dd></div>
+    </dl>
+  </header>
+
+  <section id="simulador">
+    <h2>Simulador de triagem</h2>
+    <p class="sub">Ajuste o atraso estimado, o valor do pedido e a mensagem do cliente para ver como o fluxo classifica a ocorrência e sugere uma ação.</p>
+
+    <div class="sim-grid">
+      <form class="panel" id="ifood-form">
+        <div class="field">
+          <label for="order-id">ID do pedido</label>
+          <input type="text" id="order-id" value="ORD-98421" required>
+        </div>
+
+        <div class="field">
+          <label for="order-value">Valor do pedido (R$)</label>
+          <input type="number" id="order-value" value="68.50" step="0.50" min="0" required>
+        </div>
+
+        <div class="field">
+          <div class="range-head">
+            <label for="delay-input">Atraso estimado (min)</label>
+            <span class="mono-val" id="delay-label">28 min</span>
+          </div>
+          <input type="range" id="delay-input" min="0" max="90" value="28">
+        </div>
+
+        <div class="field">
+          <label for="customer-msg">Mensagem do cliente</label>
+          <textarea id="customer-msg" rows="3">Meu pedido está atrasado há quase meia hora e o lanche pode chegar frio.</textarea>
+        </div>
+
+        <button type="submit" class="btn primary">Executar triagem</button>
+      </form>
+
+      <div class="panel" aria-live="polite">
+        <div class="range-head">
+          <h3 style="margin:0;">Resultado da triagem</h3>
+          <span class="status-pill" id="guard-status">Pronto para simular</span>
+        </div>
+
+        <div class="kpis-mini">
+          <div class="kpi-box">
+            <small>Confiança</small>
+            <strong id="out-conf">94%</strong>
+          </div>
+          <div class="kpi-box">
+            <small>Ação sugerida</small>
+            <strong id="out-action">EMIT_VOUCHER</strong>
+          </div>
+        </div>
+
+        <div class="out-block">
+          <h4>Compensação / diretriz aplicada</h4>
+          <p id="out-policy" style="margin:0;">Atrasos entre 15 e 35 minutos permitem cupom compensatório de até 15% do valor do pedido (sugestão: R$ 10,28).</p>
+        </div>
+
+        <div class="out-block">
+          <h4>Rascunho de resposta ao cliente</h4>
+          <div class="reply-box" id="out-reply">Olá! Identificamos um atraso de 28 minutos na sua entrega. Para compensar o transtorno, preparamos uma sugestão de cupom de R$ 10,28 na sua conta.</div>
+        </div>
+
+        <div class="hitl-actions">
+          <button type="button" class="btn primary" id="btn-approve">Aprovar ação</button>
+          <button type="button" class="btn" id="btn-manual">Enviar para humano</button>
+        </div>
+
+        <ul class="log-list" id="action-log"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitetura">
+    <h2>Como o fluxo foi pensado</h2>
+    <p class="sub">Em um cenário real de AI Builder, um modelo sozinho não deve disparar estornos ou cupons sem limites determinísticos nem rastreabilidade.</p>
+    <div class="cards">
+      <article class="card" style="cursor:default;">
+        <span class="tag">Etapa 1 · Contexto</span>
+        <h3>Dados do pedido e sinal do cliente</h3>
+        <p>Combina status da rota, atraso estimado e texto livre do cliente para identificar o tipo de ocorrência.</p>
+      </article>
+      <article class="card" style="cursor:default;">
+        <span class="tag">Etapa 2 · Política</span>
+        <h3>Consulta a regras e limites</h3>
+        <p>Cruza a situação com faixas de atraso, tetos de compensação e palavras de risco (como reclamação formal ou procon).</p>
+      </article>
+      <article class="card" style="cursor:default;">
+        <span class="tag">Etapa 3 · Human-in-the-Loop</span>
+        <h3>Fallback e aprovação operacional</h3>
+        <p>Quando o score cai abaixo do limite ou há ambiguidade, a decisão passa obrigatoriamente para o atendente humano.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact" id="contato">
+    <h2>Contato</h2>
+    <div class="mail">
+      <code id="email">lbs.laiza@gmail.com</code>
+      <button type="button" id="copy">Copiar e-mail</button>
+      <span class="legend" id="copy-msg" role="status"></span>
+    </div>
+    <p class="links">
+      <a href="https://www.linkedin.com/in/laiza-borges-dos-santos" target="_blank" rel="noopener">linkedin.com/in/laiza-borges-dos-santos</a>
+      <a href="https://github.com/LaizaBorgesdosSantos" target="_blank" rel="noopener">github.com/LaizaBorgesdosSantos</a>
+    </p>
+  </section>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('ifood-form');
+  var delayInput = document.getElementById('delay-input');
+  var delayLabel = document.getElementById('delay-label');
+  var orderIdEl = document.getElementById('order-id');
+  var orderValEl = document.getElementById('order-value');
+  var msgEl = document.getElementById('customer-msg');
+
+  var statusEl = document.getElementById('guard-status');
+  var confEl = document.getElementById('out-conf');
+  var actionEl = document.getElementById('out-action');
+  var policyEl = document.getElementById('out-policy');
+  var replyEl = document.getElementById('out-reply');
+  var logEl = document.getElementById('action-log');
+
+  var currentState = {
+    orderId: 'ORD-98421',
+    action: 'EMIT_VOUCHER',
+    confidence: 94
+  };
+
+  function addLog(text) {
+    var li = document.createElement('li');
+    li.textContent = text;
+    logEl.prepend(li);
+  }
+
+  function runSimulation() {
+    var orderId = (orderIdEl.value || 'ORD-00000').trim();
+    var value = Math.max(0, parseFloat(orderValEl.value) || 0);
+    var delay = parseInt(delayInput.value, 10) || 0;
+    var msg = (msgEl.value || '').trim();
+    var lower = msg.toLowerCase();
+
+    delayLabel.textContent = delay + ' min';
+
+    var riskWords = ['processo', 'procon', 'advogado', 'justiça', 'fraude', 'ameaça'];
+    var hasRisk = riskWords.some(function (w) { return lower.indexOf(w) !== -1; });
+
+    var action = 'MONITOR_ROUTE';
+    var confidence = 93;
+    var policyText = 'Atraso abaixo de 15 minutos dentro da variação esperada da rota; sem necessidade de compensação financeira.';
+    var replyText = 'Olá! Acompanhamos seu pedido ' + orderId + ' em tempo real e a previsão de entrega segue próxima.';
+
+    if (delay >= 15 && delay <= 35) {
+      var voucher = (value * 0.15).toFixed(2);
+      action = 'EMIT_VOUCHER';
+      confidence = 94;
+      policyText = 'Atrasos entre 15 e 35 minutos permitem sugestão de cupom de até 15% do pedido (R$ ' + voucher + ').';
+      replyText = 'Olá! Identificamos um atraso de ' + delay + ' minutos no pedido ' + orderId + '. Sugerimos um cupom de R$ ' + voucher + ' como compensação.';
+    } else if (delay > 35 && delay <= 60) {
+      var voucherMid = (value * 0.25).toFixed(2);
+      action = 'REASSIGN_OR_VOUCHER';
+      confidence = 87;
+      policyText = 'Atrasos entre 36 e 60 minutos indicam verificação de rota/entregador e compensação de até 25% (R$ ' + voucherMid + ').';
+      replyText = 'Pedimos desculpas pelo atraso de ' + delay + ' minutos no pedido ' + orderId + '. Estamos verificando a entrega e preparamos uma opção de compensação de R$ ' + voucherMid + '.';
+    } else if (delay > 60) {
+      action = 'REFUND_REVIEW';
+      confidence = 86;
+      policyText = 'Atrasos acima de 60 minutos exigem validação de estorno ou cancelamento sem custo ao cliente.';
+      replyText = 'Sentimos muito pelo atraso prolongado no pedido ' + orderId + '. Priorizamos seu caso para estorno ou resolução imediata.';
+    }
+
+    if (hasRisk || msg.length < 8) {
+      action = 'ESCALATE_HUMAN';
+      confidence = 68;
+      policyText = 'Acionamento de fallback humano: mensagem sensível/jurídica ou contexto curto exige revisão de um atendente.';
+      replyText = 'Olá! Encaminhamos o pedido ' + orderId + ' para um especialista humano concluir o atendimento com prioridade.';
+    }
+
+    currentState = { orderId: orderId, action: action, confidence: confidence };
+
+    confEl.textContent = confidence + '%';
+    actionEl.textContent = action;
+    policyEl.textContent = policyText;
+    replyEl.textContent = replyText;
+
+    if (confidence < 85 || action === 'ESCALATE_HUMAN') {
+      statusEl.textContent = 'Human-in-the-Loop';
+    } else {
+      statusEl.textContent = 'Sugestão pronta';
+    }
+  }
+
+  delayInput.addEventListener('input', runSimulation);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    runSimulation();
+    addLog('Simulação executada para ' + currentState.orderId + ' -> ' + currentState.action + ' (' + currentState.confidence + '%).');
+  });
+
+  document.getElementById('btn-approve').addEventListener('click', function () {
+    addLog('Ação "' + currentState.action + '" aprovada para ' + currentState.orderId + '.');
+  });
+
+  document.getElementById('btn-manual').addEventListener('click', function () {
+    statusEl.textContent = 'Em fila humana';
+    actionEl.textContent = 'ESCALATE_HUMAN';
+    addLog('Pedido ' + currentState.orderId + ' encaminhado manualmente para atendimento humano.');
+  });
+
+  runSimulation();
+})();
+</script>
+</body>
+</html>
