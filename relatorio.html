@@ -28,9 +28,9 @@
   </nav>
 
   <section class="demo" style="border-top:0">
-    <span class="tag">Projeto · automação por regras · dados fictícios</span>
+    <span class="tag">Projeto</span>
     <h1 style="font-size:clamp(2rem,6vw,3.2rem)">Gerador de relatório de campanhas</h1>
-    <p class="sub">Transforma os números do painel em um relatório semanal escrito, na linguagem de quem vai ler. Funciona direto no navegador, sem IA e sem cadastro: o texto sai de regras que eu escrevi.</p>
+    <p class="sub">Transforma os números do painel em um relatório semanal escrito, na linguagem de quem vai ler. Funciona direto no navegador.</p>
 
     <ol class="steps">
       <li><strong>O código calcula.</strong> CPM, CTR, CPC, CPA, ROAS e ROI saem das mesmas fórmulas do painel.</li>
@@ -62,59 +62,7 @@
     <p class="legend">Os dados são fictícios. Os números que você editar ficam só neste navegador e aparecem também no painel. Como qualquer relatório automático, o texto serve de rascunho: revise antes de usar de verdade.</p>
   </section>
 
-  <section class="demo">
-    <h2>E se a IA escrevesse o texto?</h2>
-    <p class="sub">O mesmo desenho serve para uma versão com IA generativa: o código continua calculando e a IA só redige. Este é o prompt que defini para isso. Ele não é executado nesta página; está aqui para mostrar como eu especifico regras para um modelo.</p>
-    <pre class="prompt">Você é analista de dados de mídia paga em uma agência de branding. Escreva o relatório semanal de performance de campanhas, em português do Brasil.
-
-[Leitor] Cliente sem formação em mídia: evite siglas ou explique cada uma em poucas palavras, em tom profissional e direto. (Ou: analista sênior da equipe, que pode usar as siglas sem explicar.)
-
-Regras: use apenas os números abaixo. As métricas já estão calculadas, não recalcule. Não invente benchmarks, datas, nomes de campanha nem causas que os números não mostrem, e marque como hipótese toda explicação que não vem dos dados. Compare os canais entre si.
-
-Formato: texto simples, sem tabelas e sem negrito. Use exatamente estas seções: Resumo (2 frases); O que os números mostram (3 itens); Recomendação de verba (2 itens); Próximos testes A/B (2 itens); Limites desta análise (1 frase sobre o que os números não cobrem, como margem, atribuição e sazonalidade). No máximo 260 palavras.
-
-Dados por canal:
-[uma linha por canal, com investimento, impressões, cliques, conversões, receita, CPM, CTR, CPC, CPA, ROAS e ROI]</pre>
-    <p class="legend">A divisão de trabalho é a mesma nas duas versões: o código faz a conta, e o texto (de regras ou de IA) só interpreta números já calculados.</p>
-  </section>
-</div>
-
-<script src="kpi.js"></script>
-<script src="relatorio.js"></script>
-<script>
-(function () {
-  var data = KPI.load();
-  var tbody = document.getElementById('in-body');
-  var out = document.getElementById('out');
-  var status = document.getElementById('status');
-  var copyBtn = document.getElementById('copy-rep');
-  var last = '';
-
-  KPI.bindInputs(tbody, data, function () {});
-
-  function gerar() {
-    last = Relatorio.gerar(data, document.getElementById('who').value);
-    Relatorio.render(last, out);
-    copyBtn.disabled = false;
-    status.textContent = 'Relatório gerado. Revise antes de usar.';
-  }
-  document.getElementById('run').addEventListener('click', gerar);
-  document.getElementById('who').addEventListener('change', function () { if (last) gerar(); });
-
-  document.getElementById('reset').addEventListener('click', function () {
-    KPI.reset(data);
-    KPI.renderInputs(tbody, data);
-    if (last) gerar();
-  });
-
-  copyBtn.addEventListener('click', function () {
-    var txt = Relatorio.plain(last);
-    function fallback() { status.textContent = 'Não consegui copiar. Selecione o texto do relatório e use Ctrl+C.'; }
-    try {
-      navigator.clipboard.writeText(txt).then(function () { status.textContent = 'Texto copiado.'; }, fallback);
-    } catch (e) { fallback(); }
-  });
-})();
+  <
 </script>
 </body>
 </html>
