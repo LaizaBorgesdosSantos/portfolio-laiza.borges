@@ -66,3 +66,50 @@
     }
   });
 })();
+
+/* Transição de tela cheia ao clicar em links internos */
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var overlay = document.createElement('div');
+  overlay.className = 'page-transition';
+  overlay.setAttribute('aria-hidden', 'true');
+
+  var titleEl = document.createElement('div');
+  titleEl.className = 'page-transition__title';
+  overlay.appendChild(titleEl);
+  document.body.appendChild(overlay);
+
+  function getLabel(link) {
+    var heading = link.querySelector('h3');
+    if (heading && heading.textContent.trim()) return heading.textContent.trim();
+    return link.textContent.replace('→', '').trim() || 'Abrindo';
+  }
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target === '_blank' || link.hasAttribute('download')) return;
+
+    var href = link.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
+
+    var url;
+    try {
+      url = new URL(href, window.location.href);
+    } catch (_) {
+      return;
+    }
+
+    if (url.origin !== window.location.origin) return;
+
+    e.preventDefault();
+    titleEl.textContent = getLabel(link);
+    overlay.classList.add('is-active');
+
+    window.setTimeout(function () {
+      window.location.href = url.href;
+    }, 450);
+  });
+})();
