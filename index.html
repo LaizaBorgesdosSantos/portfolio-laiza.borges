@@ -145,7 +145,10 @@
     .list { padding-top: 16vh; transform: rotateY(-8deg) rotateX(2deg) skewY(-3deg); }
     .item { font-size: clamp(1.9rem, 9.2vw, 3.6rem); }
     .item__link { font-stretch: 100%; } /* menos largo no celular */
-    .item__tag, .foot__brand, .site-header span { display: none; }
+    .site-header span { display: none; }
+    .foot__brand { font-size: clamp(1.6rem, 8vw, 2.6rem); }
+    .item__tag { font-size: .6rem; margin-right: .8rem; padding-right: .7rem; }
+    .item__tag::after { height: 2.2rem; }
     .foot { grid-template-columns: 1fr; }
     .foot__social { justify-self: start; }
   }
@@ -153,6 +156,24 @@
   @media (prefers-reduced-motion: reduce) {
     .home.is-ready .item { animation: none; }
     .item__row, .item__link { transition: none; }
+  }
+
+  /* ---------- transição ao abrir um projeto ---------- */
+  @view-transition { navigation: auto; }
+  :root { --leave-bg: #F6F0E9; } /* cor de fundo da página de destino (painel.html) */
+  body { transition: background-color .7s var(--ease-out); }
+  .site-header, .foot { transition: opacity .45s ease; }
+  .item { transition: opacity .5s ease, transform .7s var(--ease-out); }
+  body.is-leaving { background: var(--leave-bg); }
+  body.is-leaving .site-header,
+  body.is-leaving .foot,
+  body.is-leaving .item:not(.is-active) { opacity: 0; }
+  body.is-leaving .item:not(.is-active) { transform: translateX(8vw); }
+  body.is-leaving .home { pointer-events: none; }
+  ::view-transition-group(project-title) { animation-duration: .8s; animation-timing-function: var(--ease-out); }
+
+  @media (prefers-reduced-motion: reduce) {
+    body, .site-header, .foot, .item { transition: none; }
   }
 </style>
 </head>
@@ -255,6 +276,24 @@
   });
 
   small.addEventListener('change', () => { b = base(); Object.assign(t, b); });
+
+  // clique em um projeto: o resto some, o título fica e a página abre
+  const leave = (e) => {
+    const a = e.target.closest('.item__link');
+    if (!a || a.protocol === 'mailto:' || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    a.style.viewTransitionName = 'project-title';
+    a.closest('.item').classList.add('is-active');
+    document.body.classList.add('is-leaving');
+    setTimeout(() => { location.href = a.href; }, reduce.matches ? 0 : 650);
+  };
+  home.addEventListener('click', leave);
+  window.addEventListener('pageshow', (e) => {   // voltar pelo navegador
+    if (e.persisted) {
+      document.body.classList.remove('is-leaving');
+      home.querySelectorAll('.is-active').forEach(i => i.classList.remove('is-active'));
+    }
+  });
 
   paint();
   requestAnimationFrame(() => home.classList.add('is-ready'));
